@@ -1,0 +1,4 @@
+backend/out/
+shared-portfolio-state.json
+shared-contact-messages.json
+*.class
