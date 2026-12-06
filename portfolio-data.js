@@ -447,9 +447,21 @@
     };
   }
 
+  // Published data file (committed by the admin "Publish" action).
+  // Used on the live site (Vercel), where the local MySQL API is unreachable.
+  const PUBLISHED_DATA_PATH = 'data/portfolio.json';
+  const IS_LOCAL_HOST = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+
   async function fetchData() {
     try {
-      const remote = await apiFetch('/portfolio', { method: 'GET' });
+      let remote;
+      if (IS_LOCAL_HOST) {
+        remote = await apiFetch('/portfolio', { method: 'GET' });
+      } else {
+        const res = await fetch(`${PUBLISHED_DATA_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        remote = await res.json();
+      }
       const merged = mergeWithDefaults(remote);
       saveData(merged);
       return merged;
